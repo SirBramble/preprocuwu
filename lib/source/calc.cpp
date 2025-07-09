@@ -4,6 +4,7 @@
 #include <iostream>
 
 double calculate (std::string a_s, std::string b_s, std::string op_s);
+void format_result(std::string *target_s);
 
 void replace_var(std::string *target_s, std::string exp_s, std::string val_s) {
   std::regex exp(exp_s);
@@ -65,27 +66,82 @@ void evaluate(std::string *target_s) {
     //std::cout << "temp after: " << temp << std::endl;
     //std::cout << "target before: " << *target_s << std::endl;
     target_s->replace(m.position(2)-1, m.length(2)+2, temp);
+    #if DEBUG == 1
     std::cout << *target_s << std::endl;
+    #endif
     evaluate(target_s);
   }
   if (evaluate_op(target_s, "([sincotaqr]+)[ ]*([0-9\\.]+)")) {
+    #if DEBUG == 1
     std::cout << *target_s << std::endl;
+    #endif
     evaluate(target_s);
   }
   else if (evaluate_op(target_s, "([0-9\\.\\-]+)[ ]*([\\^]+)[ ]*([0-9\\.\\-]+)")) {
+    #if DEBUG == 1
     std::cout << *target_s << std::endl;
+    #endif
     evaluate(target_s);
   }
   else if (evaluate_op(target_s, "([0-9\\.\\-]+)[ ]*([\\/\\*]+)[ ]*([0-9\\.\\-]+)")) {
+    #if DEBUG == 1
     std::cout << *target_s << std::endl;
+    #endif
     evaluate(target_s);
   }
   else if (evaluate_op(target_s, "([0-9\\.\\-]+)[ ]*([\\+\\-]+)[ ]*([0-9\\.\\-]+)")) {
+    #if DEBUG == 1
     std::cout << *target_s << std::endl;
+    #endif
     evaluate(target_s);
   }
   else {
     return;
+  }
+
+}
+
+std::string evaluate_all(std::string *target_s) {
+  std::regex exp("\\&([^\\&]+)\\&");
+  std::smatch m;
+
+  while(std::regex_search (*target_s, m, exp, std::regex_constants::match_any)) {
+
+    if(m.size() > 1) {
+      std::string temp = m[1].str();
+      evaluate(&temp);
+      target_s->replace(m.position(1)-1, m.length(1)+2, temp);
+      #if DEBUG == 1
+      std::cout << *target_s << std::endl;
+      #endif
+    }
+    else {
+      break;
+    }
+  }
+
+  format_result(target_s);
+
+  return *target_s;
+  
+}
+
+void format_result(std::string *target_s) {
+  std::regex exp("\\(\\%([\\.i]+)([0-9]*)([a-zA-Z]*)\\)([0-9\\.]+)");
+  std::smatch m;
+
+  while(std::regex_search (*target_s, m, exp, std::regex_constants::match_any)) {
+
+    if(m.size() > 1) {
+      if(m[1].str().find("i") != std::string::npos) {
+        std::string val_s = std::to_string((int)std::round(stod(m[4].str())));
+        //*target_s = std::regex_replace(*target_s, exp, val_s, std::regex_constants::match_default);
+        target_s->replace(m.position(1)-2, m[0].length(), val_s);
+      }
+    }
+    else {
+      break;
+    }
   }
 
 }

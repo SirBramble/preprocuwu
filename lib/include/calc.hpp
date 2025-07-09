@@ -6,6 +6,11 @@
 #include <iomanip>
 #include <sstream>
 
+#ifndef DEBUG
+#define DEBUG 0
+#endif
+
 void evaluate(std::string *target_s);
+std::string evaluate_all(std::string *target_s);
 
 #endif //__calc_hpp__
