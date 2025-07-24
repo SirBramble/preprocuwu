@@ -3,9 +3,8 @@
 #include <iostream>
 
 int main(void) {
-  std::string calc = "1+(-1*(1-2))";
-
-  evaluate(&calc);
+   std::string calc = "&1+(-1*(1-2))&";
+  evaluate_all(&calc);
 
   if(std::regex_match(calc, std::regex("[0-9\\.\\-\\+]+"))) {
     std::cout << calc << std::endl;

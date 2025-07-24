@@ -7,8 +7,10 @@
 #include <sstream>
 
 #ifndef DEBUG
-#define DEBUG 0
+#define DEBUG 1
 #endif
+
+#define NEGATIVE_ASCII 'm'
 
 void evaluate(std::string *target_s);
 std::string evaluate_all(std::string *target_s);
