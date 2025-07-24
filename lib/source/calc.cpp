@@ -124,6 +124,16 @@ std::string evaluate_all(std::string *target_s) {
       if(temp.find(NEGATIVE_ASCII) != std::string::npos) {
         temp.replace(temp.find(NEGATIVE_ASCII), 1, "-");
       }
+      if(std::regex_match(temp, std::regex("[0-9\\.\\-\\+]+"))) {
+        #if DEBUG == 1
+        std::cout << temp << std::endl;
+        #endif
+      }
+      else if (!std::regex_match(temp, std::regex("MATH ERROR"))) {
+        #if DEBUG == 1
+        std::cerr << "EXPRESSION ERROR: " << temp << std::endl;
+        #endif
+      }
       target_s->replace(m.position(1)-1, m.length(1)+2, temp);
       #if DEBUG == 1
       std::cout << *target_s << std::endl;

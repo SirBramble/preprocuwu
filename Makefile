@@ -10,6 +10,9 @@ SRC      :=                     \
    $(wildcard lib/source/*.cpp) \
    $(wildcard source/*.cpp)     \
 
+HOME := $(CURDIR)
+
+
 OBJECTS  := $(SRC:%.cpp=$(OBJ_DIR)/%.o)
 DEPENDENCIES \
          := $(OBJECTS:.o=.d)
@@ -29,7 +32,7 @@ $(APP_DIR)/$(TARGET): $(OBJECTS)
 .PHONY: all build clean debug release info
 
 run: all
-	$(APP_DIR)/$(TARGET)
+	$(APP_DIR)/$(TARGET) $(HOME)/preset/test.txt $(HOME)/output/out.txt
 
 build:
 	@mkdir -p $(APP_DIR)
@@ -44,6 +47,7 @@ release: all
 clean:
 	-@rm -rvf $(OBJ_DIR)/*
 	-@rm -rvf $(APP_DIR)/*
+	-@rm -rvf $(HOME)/output/*
 
 info:
 	@echo "[*] Application dir: ${APP_DIR}     "

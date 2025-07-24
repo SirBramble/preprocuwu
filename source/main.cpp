@@ -1,17 +1,23 @@
 #include <calc.hpp>
-
+#include <gen_helpers.hpp>
 #include <iostream>
+#include <fstream>
 
-int main(void) {
-   std::string calc = "&1+(-1*(1-2))&";
-  evaluate_all(&calc);
+int main(int argc, char *argv[]) {
+  
+  if (argc <= 2) {
+    std::cerr << "ERROR: Please pass input and output path" << std::endl;
+    return EXIT_FAILURE;
+  }
+  
+  std::string input = get_string_from_file(argv[1]);
 
-  if(std::regex_match(calc, std::regex("[0-9\\.\\-\\+]+"))) {
-    std::cout << calc << std::endl;
-  }
-  else if (!std::regex_match(calc, std::regex("MATH ERROR"))) {
-    std::cerr << "EXPRESSION ERROR: " << calc << std::endl;
-  }
+  expand_loop_all(&input, 2);
+  evaluate_all(&input);
+
+  std::ofstream output(argv[2]);
+  output << input;
+  output.close();
 
   
 }
