@@ -7,9 +7,16 @@ double calculate (std::string a_s, std::string b_s, std::string op_s);
 void format_result(std::string *target_s);
 
 void replace_var(std::string *target_s, std::string exp_s, std::string val_s) {
-  std::regex exp(exp_s);
-  std::smatch m;
-  *target_s = std::regex_replace(*target_s, exp, val_s, std::regex_constants::match_default);
+  //std::regex exp(exp_s);
+  //std::smatch m;
+  //*target_s = std::regex_replace(*target_s, exp, val_s, std::regex_constants::match_default);
+
+  size_t found_pos = target_s->find("$pi");
+
+  while (found_pos != std::string::npos) {
+    target_s->replace(found_pos, exp_s.length(), val_s);
+    found_pos = target_s->find("$pi");
+  }
 }
 
 bool evaluate_op(std::string *target_s, std::string exp_s){
@@ -48,7 +55,7 @@ void evaluate(std::string *target_s) {
   std::cout << num_capture_c << std::endl;
   #endif
 
-  if(std::regex_search(*target_s, std::regex("inf"))) {
+  if(target_s->find("inf") != std::string::npos) {
     std::cerr << "MATH ERROR" << std::endl;
     *target_s = "MATH ERROR";
     return;
@@ -116,7 +123,12 @@ std::string evaluate_all(std::string *target_s) {
   std::regex exp("\\&([^\\&]+)\\&");
   std::smatch m;
 
-  while(std::regex_search (*target_s, m, exp, std::regex_constants::match_any)) {
+  size_t scanStart = 0;
+
+  while(scanStart < target_s->length()) {
+    std::string remaining = target_s->substr(scanStart);
+
+    std::regex_search (remaining, m, exp, std::regex_constants::match_any);
 
     if(m.size() > 1) {
       std::string temp = m[1].str();
@@ -134,7 +146,8 @@ std::string evaluate_all(std::string *target_s) {
         std::cerr << "EXPRESSION ERROR: " << temp << std::endl;
         #endif
       }
-      target_s->replace(m.position(1)-1, m.length(1)+2, temp);
+      target_s->replace(m.position(0)+scanStart, m.length(0), temp);
+      scanStart = m.position(0) + temp.length();
       #if DEBUG == 1
       std::cout << *target_s << std::endl;
       #endif
@@ -151,7 +164,7 @@ std::string evaluate_all(std::string *target_s) {
 }
 
 void format_result(std::string *target_s) {
-  std::regex exp("\\(\\%([\\.i]+)([0-9]*)([a-zA-Z]*)\\)([0-9\\.]+)");
+  std::regex exp("\\(\\%([i\\.]+)([0-9]*)([a-zA-Z]*)\\)([\\-0-9\\.]+)");
   std::smatch m;
 
   while(std::regex_search (*target_s, m, exp, std::regex_constants::match_any)) {
@@ -159,9 +172,16 @@ void format_result(std::string *target_s) {
     if(m.size() > 1) {
       if(m[1].str().find("i") != std::string::npos) {
         std::string val_s = std::to_string((int)std::round(stod(m[4].str())));
-        //*target_s = std::regex_replace(*target_s, exp, val_s, std::regex_constants::match_default);
-        target_s->replace(m.position(1)-2, m[0].length(), val_s);
+        target_s->replace(m.position(0), m[0].length(), val_s);
       }
+      else if(m[1].str().find(".") != std::string::npos) {
+        if(m[3].str().find("f") != std::string::npos) {
+          std::stringstream val_s;
+          val_s << std::fixed << std::setprecision(atoi(m[2].str().c_str())) << stod(m[4].str());
+          target_s->replace(m.position(0), m[0].length(), val_s.str());
+        }
+      }
+      
     }
     else {
       break;

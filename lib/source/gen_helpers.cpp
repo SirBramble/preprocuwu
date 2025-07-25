@@ -137,18 +137,14 @@ void replace_at_tag_no_indent(std::string *target_s, std::string tag_s, std::str
 std::smatch getClosingRegexMatch(const std::string* input, int *offset, const std::regex& openPattern, const std::regex& closePattern) {
     if (!input) return std::smatch();
 
-    std::sregex_iterator iter(input->begin(), input->end(), openPattern);
-    std::sregex_iterator end;
+    //std::sregex_iterator end;
 
     // Find the first opening match
     std::smatch firstOpen;
     size_t openPos = std::string::npos;
 
-    for (; iter != end; ++iter) {
-        firstOpen = *iter;
-        openPos = iter->position(0);
-        break;
-    }
+    std::regex_search(*input, firstOpen, openPattern);
+    openPos = firstOpen.position(0);
 
     if (openPos == std::string::npos) return std::smatch();  // no opening match
 
@@ -174,10 +170,10 @@ std::smatch getClosingRegexMatch(const std::string* input, int *offset, const st
             nesting++;
             scanStart += openIndex + openMatch.length(0);
         } else {
-            std::cout << "remaining: " << remaining << std::endl;
+            //std::cout << "remaining: " << remaining << std::endl;
             nesting--;
             if (nesting == 0) {
-                std::cout << "returning: " << closeMatch.position(0) << "\t" << scanStart << std::endl;
+                //std::cout << "returning: " << closeMatch.position(0) << "\t" << scanStart << std::endl;
                 *offset = scanStart;
                 //closeMatch.position(0) += scanStart;  // adjust to global position
                 return closeMatch;
@@ -192,7 +188,7 @@ std::smatch getClosingRegexMatch(const std::string* input, int *offset, const st
 int expand_loop(std::string *target_s, std::string comment_start, std::string comment_end) {
   std::string result = "";
   
-  std::string loop_start_pattern_s = comment_start+"\\!LOOP[\\_\\$]*([\\w]*)\\_FOR\\_([0-9]+)\\_TO\\_([0-9]+)\\_START\\!"+comment_end+"\n?";
+  std::string loop_start_pattern_s = comment_start+"\\!LOOP[\\_\\$]*([\\w]*)\\_FOR\\_([0-9]+)\\_TO\\_([0-9]+)\\_START\\!"+comment_end+"\n?[ ]*";
   std::string loop_end_pattern_s = comment_start+"\\!LOOP_END!"+comment_end+"\n?";
   
   std::regex loop_start_pattern(loop_start_pattern_s);
@@ -206,7 +202,7 @@ int expand_loop(std::string *target_s, std::string comment_start, std::string co
 
   found_loop &= std::regex_search(*target_s, m_start, loop_start_pattern);
   found_loop &= !m_end.empty();
-  std::cout << found_loop << std::endl;
+  //std::cout << found_loop << std::endl;
 
 
   if(!found_loop) {
@@ -219,9 +215,9 @@ int expand_loop(std::string *target_s, std::string comment_start, std::string co
     int num_lo = atoi(m_start[2].str().c_str());
     int num_hi = atoi(m_start[3].str().c_str());
 
-    std::cout << "loop before:" << loop_s << std::endl;
+    //std::cout << "loop before:" << loop_s << std::endl;
     expand_loop(&loop_s);
-    std::cout << "loop after:" << loop_s << std::endl;
+    //std::cout << "loop after:" << loop_s << std::endl;
 
     for(int i = num_lo; i <= num_hi; i++){
       std::string line = loop_s;
@@ -229,9 +225,9 @@ int expand_loop(std::string *target_s, std::string comment_start, std::string co
       result += line;
     }
 
-    std::cout << "target before:" << *target_s << std::endl;
+    //std::cout << "target before:" << *target_s << std::endl;
     target_s->replace(m_start.position(0), m_start[0].length()+loop_s_length+m_end[0].length(), result);
-    std::cout << "target after:" << *target_s << std::endl;
+    //std::cout << "target after:" << *target_s << std::endl;
 
   }
   return 0;

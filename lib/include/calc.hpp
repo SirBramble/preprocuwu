@@ -7,7 +7,7 @@
 #include <sstream>
 
 #ifndef DEBUG
-#define DEBUG 1
+#define DEBUG 0
 #endif
 
 #define NEGATIVE_ASCII 'm'

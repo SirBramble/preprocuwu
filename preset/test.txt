@@ -1,6 +1,6 @@
 <!--!LOOP_$n_FOR_1_TO_3_START!-->
 owo$n
 <!--!LOOP_FOR_4_TO_5_START!-->
-uwu: $i*$n = (%i)&$i*$n&
+uwu: -$i*$n*$pi = (%.5f)&-$i*$n*$pi&
 <!--!LOOP_END!-->
 <!--!LOOP_END!-->
