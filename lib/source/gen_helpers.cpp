@@ -206,6 +206,7 @@ int expand_loop(std::string *target_s, std::string comment_start, std::string co
 
 
   if(!found_loop) {
+    std::cout << "reached end" << std::endl;
     return -1;
   }
   else {
@@ -216,7 +217,7 @@ int expand_loop(std::string *target_s, std::string comment_start, std::string co
     int num_hi = atoi(m_start[3].str().c_str());
 
     //std::cout << "loop before:" << loop_s << std::endl;
-    expand_loop(&loop_s);
+    //expand_loop(&loop_s);
     //std::cout << "loop after:" << loop_s << std::endl;
 
     for(int i = num_lo; i <= num_hi; i++){
@@ -238,6 +239,8 @@ int expand_loop_all(std::string *target_s, int max_rty) {
     if (expand_loop(target_s) == -1) {
       return 0;
     }
+    std::cout << ".";
+    if (i%10 == 0) std::cout << i << "\n"; 
   }
 
   return -1;

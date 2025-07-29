@@ -12,7 +12,7 @@ int main(int argc, char *argv[]) {
   
   std::string input = get_string_from_file(argv[1]);
 
-  expand_loop_all(&input, 2);
+  expand_loop_all(&input, 100000);
   evaluate_all(&input);
 
   std::ofstream output(argv[2]);
