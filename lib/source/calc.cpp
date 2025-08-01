@@ -1,5 +1,7 @@
 #include <calc.hpp>
 #include <math.h>
+#include <ctime>
+#include <gen_helpers.hpp>
 
 #include <iostream>
 
@@ -123,11 +125,18 @@ std::string evaluate_all(std::string *target_s) {
   std::regex exp("\\&([^\\&]+)\\&");
   std::smatch m;
 
+  time_t before, after;
+
   size_t scanStart = 0;
+  time(&before);
+  std::cout << "\033[36mCalculating: \033[0m"; 
+  print_status_counter("Chars remaining: ", target_s->length(),true);
 
   while(scanStart < target_s->length()) {
-    std::string remaining = target_s->substr(scanStart);
 
+    print_status_counter("Chars remaining: ", target_s->length()-scanStart, false);
+
+    std::string remaining = target_s->substr(scanStart);
     std::regex_search (remaining, m, exp, std::regex_constants::match_any);
 
     if(m.size() > 1) {
@@ -157,7 +166,12 @@ std::string evaluate_all(std::string *target_s) {
     }
   }
 
-  format_result(target_s);
+  print_status_counter("Chars remaining: ", 0, false);
+  std::cout << del(13) << std::flush;
+
+  std::cout << "\033[36mFormatting: \033[0m"; 
+  format_result(target_s); time(&after);
+  std::cout << del(12); //<< "format result end evaluate_all after " << after-before << std::endl;
 
   return *target_s;
   
@@ -167,18 +181,29 @@ void format_result(std::string *target_s) {
   std::regex exp("\\(\\%([i\\.]+)([0-9]*)([a-zA-Z]*)\\)([\\-0-9\\.]+)");
   std::smatch m;
 
-  while(std::regex_search (*target_s, m, exp, std::regex_constants::match_any)) {
+  size_t scanStart = 0;
+
+  print_status_counter("Chars remaining: ", target_s->length(),true);
+
+  while(scanStart < target_s->length()) {
+
+    print_status_counter("Chars remaining: ", target_s->length()-scanStart, false);
+
+    std::string remaining = target_s->substr(scanStart);
+    std::regex_search (remaining, m, exp, std::regex_constants::match_any);
 
     if(m.size() > 1) {
       if(m[1].str().find("i") != std::string::npos) {
         std::string val_s = std::to_string((int)std::round(stod(m[4].str())));
-        target_s->replace(m.position(0), m[0].length(), val_s);
+        target_s->replace(m.position(0)+scanStart, m.length(0), val_s);
+        scanStart = m.position(0) + val_s.length();
       }
       else if(m[1].str().find(".") != std::string::npos) {
         if(m[3].str().find("f") != std::string::npos) {
           std::stringstream val_s;
           val_s << std::fixed << std::setprecision(atoi(m[2].str().c_str())) << stod(m[4].str());
-          target_s->replace(m.position(0), m[0].length(), val_s.str());
+          target_s->replace(m.position(0)+scanStart, m.length(0), val_s.str());
+          scanStart = m.position(0) + val_s.str().length();
         }
       }
       
@@ -187,6 +212,8 @@ void format_result(std::string *target_s) {
       break;
     }
   }
+
+  print_status_counter("Chars remaining: ", 0, false);
 
 }
 

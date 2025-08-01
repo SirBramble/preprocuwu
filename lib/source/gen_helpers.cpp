@@ -206,7 +206,6 @@ int expand_loop(std::string *target_s, std::string comment_start, std::string co
 
 
   if(!found_loop) {
-    std::cout << "reached end" << std::endl;
     return -1;
   }
   else {
@@ -235,12 +234,13 @@ int expand_loop(std::string *target_s, std::string comment_start, std::string co
 }
 
 int expand_loop_all(std::string *target_s, int max_rty) {
+  print_status_counter("loops left: ", max_rty, true);
   for (int i = 0; i < max_rty; i++) {
+    print_status_counter("loops left: ", max_rty-i);
     if (expand_loop(target_s) == -1) {
+      print_status_counter("loops left: ", 0);
       return 0;
     }
-    std::cout << ".";
-    if (i%10 == 0) std::cout << i << "\n"; 
   }
 
   return -1;
@@ -350,3 +350,108 @@ std::string space(int num) {
   return space_s;
 }
 
+/**
+ * @brief Helper function to return a given amount of delete characters
+ * 
+ * @param num 
+ * @return std::string 
+ */
+std::string del(int num) {
+  // std::string del_s = "";
+
+  // if (num <= 0) return "";
+
+  // for (int i = 0; i < num; i++) {
+  //   del_s += "\b";
+  // }
+
+  // return del_s;
+  return "\033["+ std::to_string(num) +"D\033[K";
+  
+}
+
+
+/**
+ * @brief Helper function to return centered string
+ * 
+ * @param msg string top be centered 
+ * @param linewidth with of line in which to center
+ * @return std::string 
+ */
+
+ std::string center(std::string msg, int linewidth) {
+  int padding = (linewidth - msg.length())/2;
+  padding = padding > 0 ? padding : 0;
+
+  return space(padding) + msg + space(linewidth % 2 ? padding-1 : padding);
+}
+
+/**
+ * @brief Helper function to return string with appended padding
+ * 
+ * @param num 
+ * @param length total length of the expression
+ * @return std::string 
+ */
+std::string pad_print_string(std::string in_s, int length, char align) {
+  if (align == 'r')
+  {
+    return space(length-in_s.length()) + in_s;
+  }
+  
+  return in_s + space(length-in_s.length());
+}
+
+/**
+ * @brief Helper function to return passed number as string with appended padding
+ * 
+ * @param num number to be converted
+ * @param length total length of the expression
+ * @return std::string 
+ */
+std::string pad_print_int(int num, int length, char align) {
+  if (align == 'r')
+  {
+    return space(length-std::to_string(num).length()) + std::to_string(num);
+  }
+
+  return std::to_string(num) + space(length-std::to_string(num).length());
+  
+  
+}
+
+
+/****************************************************** Output helpers *******************************************************/
+
+
+
+void print_status_counter(std::string text, int num, bool first) {
+
+  static int times_called = 0;
+  static int max_size = 0;
+  // Add static message set on first flag
+
+  if (first) {  // first print (initial text print)
+      max_size = std::to_string(num).length();
+
+      std::cout << "\033[34m"+text+"\033[35m" + pad_print_int(num,max_size) + "\033[0m" << std::flush;
+  }
+  else if(num > 0 && times_called == 20) {  // intermediate print (delete only number)
+    
+    times_called = 0;
+
+    moveCursorLeft(max_size);
+    std::cout << "\033[35m" + pad_print_int(num,max_size) + "\033[0m" << std::flush;
+  }
+  else if(num <= 0) { // final print (cleanup)
+    std::cout << del(max_size+text.length()) << std::flush;
+  }
+  
+  times_called++;
+
+}
+
+
+void moveCursorLeft(int n) {
+  std::cout << "\033[" << n << "D" << std::flush;
+}

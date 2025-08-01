@@ -31,5 +31,16 @@ int rx_get_int (std::string target, std::string rx_search);
 std::string decapitalize (std::string in);
 std::string capitalize (std::string in);
 std::string space(int num);
+std::string del(int num);
+std::string center(std::string msg, int linewidth);
+std::string pad_print_string(std::string in_s, int length, char align = 'l');
+std::string pad_print_int(int num, int length, char align = 'l');
+
+/** Output helpers */
+void print_status_counter(std::string text, int num, bool first = false);
+void moveCursorLeft(int n);
+
+
+
 
 #endif // __gen_helpers_hpp__

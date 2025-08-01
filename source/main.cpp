@@ -3,6 +3,9 @@
 #include <iostream>
 #include <fstream>
 
+#include <chrono>
+#include <thread>
+
 int main(int argc, char *argv[]) {
   
   if (argc <= 2) {
@@ -18,6 +21,5 @@ int main(int argc, char *argv[]) {
   std::ofstream output(argv[2]);
   output << input;
   output.close();
-
   
 }
