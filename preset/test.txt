@@ -1,5 +1,5 @@
 <!--!LOOP_$a_FOR_1_TO_2_START!-->
 <!--!LOOP_$b_FOR_1_TO_2_START!-->
-uwu(%i)&$a*$b&
+uwu0x(%.2h)&$a*$b&
 <!--!LOOP_END!-->
 <!--!LOOP_END!-->

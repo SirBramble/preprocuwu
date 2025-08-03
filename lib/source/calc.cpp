@@ -205,6 +205,12 @@ void format_result(std::string *target_s) {
           target_s->replace(m.position(0)+scanStart, m.length(0), val_s.str());
           scanStart = m.position(0) + val_s.str().length();
         }
+        if(m[3].str().find("h") != std::string::npos) {
+          std::stringstream val_s;
+          val_s << std::setw(atoi(m[2].str().c_str())) << std::setfill('0') << std::hex << std::nouppercase << (static_cast<unsigned int>(std::round(stod(m[4].str()))));
+          target_s->replace(m.position(0)+scanStart, m.length(0), val_s.str());
+          scanStart = m.position(0) + val_s.str().length();
+        }
       }
       
     }
