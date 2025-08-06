@@ -13,16 +13,16 @@ void replace_var(std::string *target_s, std::string exp_s, std::string val_s) {
   //std::smatch m;
   //*target_s = std::regex_replace(*target_s, exp, val_s, std::regex_constants::match_default);
 
-  size_t found_pos = target_s->find("$pi");
+  size_t found_pos = target_s->find(exp_s);
 
   while (found_pos != std::string::npos) {
     target_s->replace(found_pos, exp_s.length(), val_s);
-    found_pos = target_s->find("$pi");
+    found_pos = target_s->find(exp_s);
   }
 }
 
-bool evaluate_op(std::string *target_s, std::string exp_s){
-  std::regex exp (exp_s);
+bool evaluate_op(std::string *target_s, const std::string exp_s){
+  const std::regex exp (exp_s);
   std::smatch m;
   std::regex_search (*target_s, m, exp, std::regex_constants::match_any);
   //std::cout << "string object with " << m.size() << " matches\n";
@@ -33,7 +33,13 @@ bool evaluate_op(std::string *target_s, std::string exp_s){
     result = calculate(m[1].str(), m[3].str(), m[2].str());
   }
   else if (m.size() > 2){
-    result = calculate(m[2].str(), "0", m[1].str()); 
+    if (m[1].str() == "hex") {
+      result = std::stoi(m[2].str());
+    }
+    else {
+      result = calculate(m[2].str(), "0", m[1].str());
+    }
+    
   }
   else {
     return false;
@@ -49,8 +55,6 @@ bool evaluate_op(std::string *target_s, std::string exp_s){
 
 void evaluate(std::string *target_s) {
 
-  replace_var(target_s, "\\$pi", "3.1415926535897932384626433832795028841971693993751058209749445923078164062");
-
   std::string num_capture_c = "0-9\\.";
   num_capture_c.push_back(NEGATIVE_ASCII);
   #if DEBUG == 1
@@ -62,7 +66,7 @@ void evaluate(std::string *target_s) {
     *target_s = "MATH ERROR";
     return;
   }
-  std::regex exp("([\\(]+)[^\\w\\-]*([^\\(\\)]+)\\W*([\\)]+)");
+  std::regex exp("([\\(]+)[^\\w\\-]*([^\\(\\)]+)([\\)]+)");
   std::smatch m;
   std::regex_search (*target_s, m, exp, std::regex_constants::match_any);
 
@@ -80,25 +84,25 @@ void evaluate(std::string *target_s) {
     #endif
     evaluate(target_s);
   }
-  if (evaluate_op(target_s, "([sincotaqr]+)[ ]*([0-9\\.]+)")) {
+  if (evaluate_op(target_s, "([hexsincotaqr]+)(["+num_capture_c+"]+)")) {
     #if DEBUG == 1
     std::cout << "match sincos: " << *target_s << std::endl;
     #endif
     evaluate(target_s);
   }
-  else if (evaluate_op(target_s, "(["+num_capture_c+"]+)[ ]*([\\^]+)[ ]*(["+num_capture_c+"]+)")) {
+  else if (evaluate_op(target_s, "(["+num_capture_c+"]+)([\\^]+)(["+num_capture_c+"]+)")) {
     #if DEBUG == 1
     std::cout << "match pow: " << *target_s << std::endl;
     #endif
     evaluate(target_s);
   }
-  else if (evaluate_op(target_s, "(["+num_capture_c+"]+)[ ]*([\\/\\*]+)[ ]*(["+num_capture_c+"]+)")) {
+  else if (evaluate_op(target_s, "(["+num_capture_c+"]+)([\\/\\*]+)(["+num_capture_c+"]+)")) {
     #if DEBUG == 1
     std::cout << "match multdiv: " << *target_s << std::endl;
     #endif
     evaluate(target_s);
   }
-  else if (evaluate_op(target_s, "(["+num_capture_c+"]+)[ ]*([\\+\\-]+)[ ]*(["+num_capture_c+"]+)")) {
+  else if (evaluate_op(target_s, "(["+num_capture_c+"]+)([\\+\\-]+)(["+num_capture_c+"]+)")) {
     #if DEBUG == 1
     std::cout << "match addsub: " << *target_s << std::endl;
     #endif
@@ -122,7 +126,7 @@ void evaluate(std::string *target_s) {
 }
 
 std::string evaluate_all(std::string *target_s) {
-  std::regex exp("\\&([^\\&]+)\\&");
+  const std::regex exp("\\&([^\\&]+)\\&", std::regex::optimize);
   std::smatch m;
 
   time_t before, after;
@@ -131,6 +135,9 @@ std::string evaluate_all(std::string *target_s) {
   time(&before);
   std::cout << "\033[36mCalculating: \033[0m"; 
   print_status_counter("Chars remaining: ", target_s->length(),true);
+
+  // Replace constants
+  replace_var(target_s, "\\$pi", "3.1415926535897932384626433832795028841971693993751058209749445923078164062");
 
   while(scanStart < target_s->length()) {
 
@@ -141,20 +148,22 @@ std::string evaluate_all(std::string *target_s) {
 
     if(m.size() > 1) {
       std::string temp = m[1].str();
+
+      replace_var(&temp, " ", ""); // remove spaces
       evaluate(&temp);
-      if(temp.find(NEGATIVE_ASCII) != std::string::npos) {
-        temp.replace(temp.find(NEGATIVE_ASCII), 1, "-");
+
+      size_t negative_pos = temp.find(NEGATIVE_ASCII);
+      if(negative_pos != std::string::npos) {
+        temp.replace(negative_pos, 1, "-");
       }
+      #if DEBUG == 1
       if(std::regex_match(temp, std::regex("[0-9\\.\\-\\+]+"))) {
-        #if DEBUG == 1
         std::cout << temp << std::endl;
-        #endif
       }
       else if (!std::regex_match(temp, std::regex("MATH ERROR"))) {
-        #if DEBUG == 1
         std::cerr << "EXPRESSION ERROR: " << temp << std::endl;
-        #endif
       }
+      #endif
       target_s->replace(m.position(0)+scanStart, m.length(0), temp);
       scanStart = m.position(0) + temp.length();
       #if DEBUG == 1
@@ -178,7 +187,7 @@ std::string evaluate_all(std::string *target_s) {
 }
 
 void format_result(std::string *target_s) {
-  std::regex exp("\\(\\%([i\\.]+)([0-9]*)([a-zA-Z]*)\\)([\\-0-9\\.]+)");
+  const std::regex exp("\\(\\%([i\\.]+)([0-9]*)([a-zA-Z]*)\\)([\\-0-9\\.]+)", std::regex::optimize);
   std::smatch m;
 
   size_t scanStart = 0;
@@ -278,7 +287,7 @@ double calculate (std::string a_s, std::string b_s, std::string op_s) {
     return tan(a);
   }
   else {
-    std::cerr << "Calc failed: a: " << a << "\tb: " << b << "\top: " << op_s;
+    std::cerr << "Calc failed: a: " << a << "\tb: " << b << "\top: " << op_s << std::endl;
     return 0.0;
   }
 }

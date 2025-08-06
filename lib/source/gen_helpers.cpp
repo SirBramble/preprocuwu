@@ -185,14 +185,14 @@ std::smatch getClosingRegexMatch(const std::string* input, int *offset, const st
     return std::smatch();  // no closing match found
 }
 
-int expand_loop(std::string *target_s, std::string comment_start, std::string comment_end) {
+int expand_loop(std::string *target_s, const std::string comment_start, std::string comment_end) {
   std::string result = "";
   
   std::string loop_start_pattern_s = comment_start+"\\!LOOP[\\_\\$]*([\\w]*)\\_FOR\\_([0-9]+)\\_TO\\_([0-9]+)\\_START\\!"+comment_end+"\n?[ ]*";
   std::string loop_end_pattern_s = comment_start+"\\!LOOP_END!"+comment_end+"\n?";
   
-  std::regex loop_start_pattern(loop_start_pattern_s);
-  std::regex loop_end_pattern(loop_end_pattern_s);
+  std::regex loop_start_pattern(loop_start_pattern_s, std::regex::optimize);
+  std::regex loop_end_pattern(loop_end_pattern_s, std::regex::optimize);
 
   std::smatch m_start;
   int end_offset;

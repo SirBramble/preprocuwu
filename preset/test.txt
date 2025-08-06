@@ -3,3 +3,4 @@
 uwu0x(%.2h)&$a*$b&
 <!--!LOOP_END!-->
 <!--!LOOP_END!-->
+(%.2h)&hex(04)&
