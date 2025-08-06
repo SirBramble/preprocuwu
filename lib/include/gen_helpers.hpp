@@ -21,7 +21,7 @@ void replace_at_tag_no_indent(std::string *target_s, std::string tag_s, std::str
 
 /** Regex looper function */
 int expand_loop(std::string *target_s, const std::string comment_start="\\<\\!\\-\\-", std::string comment_end="\\-\\-\\>");
-int expand_loop_all(std::string *target_s, int max_rty = 10000);
+int expand_loop_all(std::string *target_s, const std::string comment_start="\\<\\!\\-\\-", std::string comment_end="\\-\\-\\>", int max_rty = 10000);
 
 /** Regex value grabber shorthand functions */
 std::string rx_get_string (std::string target, std::string rx_search);

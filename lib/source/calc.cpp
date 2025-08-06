@@ -1,6 +1,5 @@
 #include <calc.hpp>
 #include <math.h>
-#include <ctime>
 #include <gen_helpers.hpp>
 
 #include <iostream>
@@ -9,9 +8,6 @@ double calculate (std::string a_s, std::string b_s, std::string op_s);
 void format_result(std::string *target_s);
 
 void replace_var(std::string *target_s, std::string exp_s, std::string val_s) {
-  //std::regex exp(exp_s);
-  //std::smatch m;
-  //*target_s = std::regex_replace(*target_s, exp, val_s, std::regex_constants::match_default);
 
   size_t found_pos = target_s->find(exp_s);
 
@@ -25,7 +21,6 @@ bool evaluate_op(std::string *target_s, const std::string exp_s){
   const std::regex exp (exp_s);
   std::smatch m;
   std::regex_search (*target_s, m, exp, std::regex_constants::match_any);
-  //std::cout << "string object with " << m.size() << " matches\n";
 
   double result;
 
@@ -76,8 +71,6 @@ void evaluate(std::string *target_s) {
     std::cout << "temp before: " << temp << std::endl;
     #endif
     evaluate(&temp);
-    //std::cout << "temp after: " << temp << std::endl;
-    //std::cout << "target before: " << *target_s << std::endl;
     target_s->replace(m.position(2)-1, m.length(2)+2, temp);
     #if DEBUG == 1
     std::cout << *target_s << std::endl;
@@ -129,16 +122,14 @@ std::string evaluate_all(std::string *target_s) {
   const std::regex exp("\\&([^\\&]+)\\&", std::regex::optimize);
   std::smatch m;
 
-  time_t before, after;
-
   size_t scanStart = 0;
-  time(&before);
   std::cout << "\033[36mCalculating: \033[0m"; 
   print_status_counter("Chars remaining: ", target_s->length(),true);
 
   // Replace constants
   replace_var(target_s, "\\$pi", "3.1415926535897932384626433832795028841971693993751058209749445923078164062");
 
+  // Run evaluation
   while(scanStart < target_s->length()) {
 
     print_status_counter("Chars remaining: ", target_s->length()-scanStart, false);
@@ -147,23 +138,26 @@ std::string evaluate_all(std::string *target_s) {
     std::regex_search (remaining, m, exp, std::regex_constants::match_any);
 
     if(m.size() > 1) {
-      std::string temp = m[1].str();
+      std::string temp = m[1].str();  // expression to be evaluated
 
       replace_var(&temp, " ", ""); // remove spaces
       evaluate(&temp);
 
+      // reinsert possible negative char
       size_t negative_pos = temp.find(NEGATIVE_ASCII);
       if(negative_pos != std::string::npos) {
         temp.replace(negative_pos, 1, "-");
       }
-      #if DEBUG == 1
-      if(std::regex_match(temp, std::regex("[0-9\\.\\-\\+]+"))) {
-        std::cout << temp << std::endl;
+
+      // Report errors and continue
+      if(std::regex_match(temp, std::regex("[^0-9\\.\\-\\+]+", std::regex::optimize))) {
+        std::cerr << "EXPRESSION ERROR: " << m[1].str() << "=>" << temp << std::endl;
       }
-      else if (!std::regex_match(temp, std::regex("MATH ERROR"))) {
-        std::cerr << "EXPRESSION ERROR: " << temp << std::endl;
+      else if (temp.find("MATH ERROR") != std::string::npos) {
+        std::cerr << "MATH ERROR: " << m[1].str() << "=>" << temp << std::endl;
       }
-      #endif
+
+      // Replace in target
       target_s->replace(m.position(0)+scanStart, m.length(0), temp);
       scanStart = m.position(0) + temp.length();
       #if DEBUG == 1
@@ -179,8 +173,8 @@ std::string evaluate_all(std::string *target_s) {
   std::cout << del(13) << std::flush;
 
   std::cout << "\033[36mFormatting: \033[0m"; 
-  format_result(target_s); time(&after);
-  std::cout << del(12); //<< "format result end evaluate_all after " << after-before << std::endl;
+  format_result(target_s);
+  std::cout << del(12);
 
   return *target_s;
   

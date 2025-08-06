@@ -3,6 +3,12 @@
 
 /****************************************************** String getter *******************************************************/
 
+/**
+ * @brief Read a file from the provided path, removes comments starting with '#' and returns the file as a string
+ * 
+ * @param path path to the file
+ * @return Text from file without comments (std::string)
+ */
 std::string get_string_from_file(std::string path) {
   std::ifstream input(path);
   std::string result;
@@ -134,16 +140,23 @@ void replace_at_tag_no_indent(std::string *target_s, std::string tag_s, std::str
 
 /****************************************************** Regex looper *******************************************************/
 
-std::smatch getClosingRegexMatch(const std::string* input, int *offset, const std::regex& openPattern, const std::regex& closePattern) {
-    if (!input) return std::smatch();
-
-    //std::sregex_iterator end;
+/**
+ * @brief Get the closing regex match to a set of open/close patterns
+ * 
+ * @param target_s target String
+ * @param offset pointer to offset variable. Gets populated with the position of the search start.
+ * @param openPattern pattern to match for opening brackets
+ * @param closePattern pattern to match for closing brackets
+ * @return regex match of closing pattern(std::smatch)
+ */
+std::smatch getClosingRegexMatch(const std::string* target_s, int *offset, const std::regex& openPattern, const std::regex& closePattern) {
+    if (!target_s) return std::smatch();
 
     // Find the first opening match
     std::smatch firstOpen;
     size_t openPos = std::string::npos;
 
-    std::regex_search(*input, firstOpen, openPattern);
+    std::regex_search(*target_s, firstOpen, openPattern);
     openPos = firstOpen.position(0);
 
     if (openPos == std::string::npos) return std::smatch();  // no opening match
@@ -153,9 +166,9 @@ std::smatch getClosingRegexMatch(const std::string* input, int *offset, const st
     int nesting = 1;
     std::smatch currentMatch;
 
-    while (scanStart < input->length()) {
+    while (scanStart < target_s->length()) {
         std::smatch match;
-        std::string remaining = input->substr(scanStart);
+        std::string remaining = target_s->substr(scanStart);
 
         std::smatch openMatch, closeMatch;
         bool foundOpen = std::regex_search(remaining, openMatch, openPattern);
@@ -170,12 +183,9 @@ std::smatch getClosingRegexMatch(const std::string* input, int *offset, const st
             nesting++;
             scanStart += openIndex + openMatch.length(0);
         } else {
-            //std::cout << "remaining: " << remaining << std::endl;
             nesting--;
             if (nesting == 0) {
-                //std::cout << "returning: " << closeMatch.position(0) << "\t" << scanStart << std::endl;
                 *offset = scanStart;
-                //closeMatch.position(0) += scanStart;  // adjust to global position
                 return closeMatch;
             }
             scanStart += closeIndex + closeMatch.length(0);
@@ -185,6 +195,14 @@ std::smatch getClosingRegexMatch(const std::string* input, int *offset, const st
     return std::smatch();  // no closing match found
 }
 
+/**
+ * @brief Function to expand a single loop found in a target string
+ * 
+ * @param target_s target String
+ * @param comment_start String signifying the start of a comment
+ * @param comment_end String signifying the end of a comment
+ * @return loop found (int)
+ */
 int expand_loop(std::string *target_s, const std::string comment_start, std::string comment_end) {
   std::string result = "";
   
@@ -202,8 +220,6 @@ int expand_loop(std::string *target_s, const std::string comment_start, std::str
 
   found_loop &= std::regex_search(*target_s, m_start, loop_start_pattern);
   found_loop &= !m_end.empty();
-  //std::cout << found_loop << std::endl;
-
 
   if(!found_loop) {
     return -1;
@@ -215,29 +231,32 @@ int expand_loop(std::string *target_s, const std::string comment_start, std::str
     int num_lo = atoi(m_start[2].str().c_str());
     int num_hi = atoi(m_start[3].str().c_str());
 
-    //std::cout << "loop before:" << loop_s << std::endl;
-    //expand_loop(&loop_s);
-    //std::cout << "loop after:" << loop_s << std::endl;
-
     for(int i = num_lo; i <= num_hi; i++){
       std::string line = loop_s;
       replace_at_tag(&line, itterator, std::to_string(i));
       result += line;
     }
 
-    //std::cout << "target before:" << *target_s << std::endl;
     target_s->replace(m_start.position(0), m_start[0].length()+loop_s_length+m_end[0].length(), result);
-    //std::cout << "target after:" << *target_s << std::endl;
 
   }
   return 0;
 }
 
-int expand_loop_all(std::string *target_s, int max_rty) {
+/**
+ * @brief Function to expand all loops found in a target string
+ * 
+ * @param target_s target String
+ * @param comment_start String signifying the start of a comment
+ * @param comment_end String signifying the end of a comment
+ * @param max_rty Maximum expand iterations before function aborts
+ * @return exit code (int)
+ */
+int expand_loop_all(std::string *target_s, const std::string comment_start, std::string comment_end, int max_rty) {
   print_status_counter("loops left: ", max_rty, true);
   for (int i = 0; i < max_rty; i++) {
     print_status_counter("loops left: ", max_rty-i);
-    if (expand_loop(target_s) == -1) {
+    if (expand_loop(target_s, comment_start, comment_end) == -1) {
       print_status_counter("loops left: ", 0);
       return 0;
     }

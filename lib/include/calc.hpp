@@ -10,7 +10,7 @@
 #define DEBUG 0
 #endif
 
-#define NEGATIVE_ASCII 'm'
+#define NEGATIVE_ASCII ' ' // Use SPACE as all SPACE-chars are removed prior to evaluation
 
 void evaluate(std::string *target_s);
 std::string evaluate_all(std::string *target_s);
