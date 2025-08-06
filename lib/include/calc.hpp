@@ -1,4 +1,4 @@
-#ifndef __cal_hpp__
+#ifndef __calc_hpp__
 #define __calc_hpp__
 
 #include <string>
