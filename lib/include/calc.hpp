@@ -2,12 +2,13 @@
 #define __calc_hpp__
 
 #include <string>
-#include <regex>
-#include <iomanip>
-#include <sstream>
 
 #ifndef DEBUG
 #define DEBUG 0
+#endif
+
+#ifndef CALC_PRECISION
+#define CALC_PRECISION 17
 #endif
 
 #define NEGATIVE_ASCII ' ' // Use SPACE as all SPACE-chars are removed prior to evaluation

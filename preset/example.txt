@@ -1,0 +1,29 @@
+This is a example file
+
+1) Example Loop to create 10 copies of the same section:
+<!--!LOOP_FOR_1_TO_10_START!-->
+This is a example text!
+<!--!LOOP_END!-->
+
+2) A Loop without linebreaks
+To be continued<!--!LOOP_FOR_1_TO_3_START!-->.<!--!LOOP_END!-->
+
+3) A inline Loop
+This will <!--!LOOP_FOR_1_TO_3_START!-->loop <!--!LOOP_END!-->in the middle of a sentence.
+
+4) This is an example of a nested Loop
+<!--!LOOP_$i_FOR_0_TO_2_START!-->
+<!--!LOOP_$n_FOR_0_TO_2_START!-->
+outer: $i   inner: $n
+<!--!LOOP_END!-->
+<!--!LOOP_END!-->
+
+5) This is an example of a calculation using a loop iterator
+<!--!LOOP_FOR_1_TO_10_START!-->
+5*$i = (%i)&5*$i&
+<!--!LOOP_END!-->
+
+6) This is another calculation example
+<!--!LOOP_FOR_0_TO_3_START!-->
+sin((%i)&$i*90&°) = (%.2f)&sin($i*(($pi)/2))&
+<!--!LOOP_END!-->

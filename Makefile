@@ -1,3 +1,9 @@
+HOME := $(CURDIR)
+
+INPUT_FILE := $(HOME)/preset/example.txt
+OUTPUT_FILE := $(HOME)/output/out.txt
+
+
 CXX      := -g++
 CXXFLAGS := -pedantic-errors -Wall -Wextra -Werror -Ofast
 LDFLAGS  := -L/usr/lib -lm -lstdc++
@@ -10,7 +16,6 @@ SRC      :=                     \
    $(wildcard lib/source/*.cpp) \
    $(wildcard source/*.cpp)     \
 
-HOME := $(CURDIR)
 
 
 OBJECTS  := $(SRC:%.cpp=$(OBJ_DIR)/%.o)
@@ -32,7 +37,7 @@ $(APP_DIR)/$(TARGET): $(OBJECTS)
 .PHONY: all build clean debug release info
 
 run: all
-	$(APP_DIR)/$(TARGET) $(HOME)/preset/test.txt $(HOME)/output/out.txt
+	$(APP_DIR)/$(TARGET) $(INPUT_FILE) $(OUTPUT_FILE)
 
 build:
 	@mkdir -p $(APP_DIR)
