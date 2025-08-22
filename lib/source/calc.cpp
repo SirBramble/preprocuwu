@@ -133,6 +133,7 @@ std::string evaluate_all(std::string *target_s) {
   size_t scanStart = 0;
 
   const std::string calculating_s = "\033[36mCalculating: \033[0m";
+  
 
   std::cout << calculating_s;
   print_status_counter("Chars remaining: ", target_s->length(),true);
@@ -181,20 +182,21 @@ std::string evaluate_all(std::string *target_s) {
   }
 
   print_status_counter("Chars remaining: ", 0, false);
-  std::cout << del((int)calculating_s.length()) << std::flush;
+  //std::cout << del((int)calculating_s.length()) << std::flush;
+  std::cout << del(13);
 
   const std::string formatting_s = "\033[36mFormatting: \033[0m";
 
   std::cout << formatting_s;
   format_result(target_s);
-  std::cout << del((int)formatting_s.length());
-
+  //std::cout << del((int)formatting_s.length());
+  std::cout << del(12);
   return *target_s;
 
 }
 
 void format_result(std::string *target_s) {
-  const std::regex exp(R"(\(\%([i\.]+)([0-9]*)([a-zA-Z]*)\)([\-0-9\.]+))", std::regex::optimize);
+  const std::regex exp(R"(\(\%([ic\.]+)([0-9]*)([a-zA-Z]*)\)([\-0-9\.]+))", std::regex::optimize);
   std::smatch match;
 
   size_t scanStart = 0;
@@ -214,8 +216,14 @@ void format_result(std::string *target_s) {
         target_s->replace(match.position(0)+scanStart, match.length(0), val_s);
         scanStart = match.position(0) + val_s.length();
       }
-      else if(match[1].str().find('.') != std::string::npos) {
-        if(match[3].str().find('f') != std::string::npos) {
+      else if(match[1].str().find("c") != std::string::npos) {
+        std::string val_s;
+        val_s = (char)std::round(stod(match[4].str()));
+        target_s->replace(match.position(0)+scanStart, match.length(0), val_s);
+        scanStart = match.position(0) + val_s.length();
+      }
+      else if(match[1].str().find(".") != std::string::npos) {
+        if(match[3].str().find("f") != std::string::npos) {
           std::stringstream val_s;
           val_s << std::fixed << std::setprecision(atoi(match[2].str().c_str())) << stod(match[4].str());
           target_s->replace(match.position(0)+scanStart, match.length(0), val_s.str());

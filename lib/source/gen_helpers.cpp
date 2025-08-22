@@ -157,7 +157,7 @@ void replace_at_tag_no_indent(std::string *target_s, const std::string& tag_s, c
  */
 std::smatch getClosingRegexMatch(const std::string* target_s, size_t *offset, const std::regex& openPattern, const std::regex& closePattern) {
     if (target_s == nullptr) {
-      return {};
+      return std::smatch();
     }
 
     // Find the first opening match
@@ -168,7 +168,7 @@ std::smatch getClosingRegexMatch(const std::string* target_s, size_t *offset, co
     openPos = firstOpen.position(0);
 
     if (openPos == std::string::npos) {
-      return {};  // no opening match
+      return std::smatch();  // no opening match
     }
 
     // Start scanning from right after first opening match
@@ -205,7 +205,7 @@ std::smatch getClosingRegexMatch(const std::string* target_s, size_t *offset, co
         }
     }
 
-    return {};  // no closing match found
+    return std::smatch();  // no closing match found
 }
 
 /**
