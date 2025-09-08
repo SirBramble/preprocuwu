@@ -4,7 +4,7 @@ The "Preprocessing Universal Word Understander" (PreprocUWU) is a somewhat rando
 
 It started as the attempt to make a small library to help parse XML and VHDL file presets to be used in a code generator. It then evolved into a small parser that can either be used standalone or be included into another project.
 
-## Loops
+## 🔁 Loops
 
 Loops can be used to replicate a specific section of text a specified amount of times. They are defined by a opening statement (`<!--!LOOP_$it_FOR_x_TO_y_START!-->`) and a closing statement (`<!--!LOOP_END!-->`).
 
@@ -27,9 +27,9 @@ loop2
 ```
 
 > [!note]
-> Loops can be nested infinity, but your computer will complain.
+> Loops can be nested infinitely, but your computer will complain.
 
-## Math expression
+## 🧮 Math expression
 
 Math expressions are enclosed in `&`-symbols and are evaluated after all loops are run. By default all numbers are interpreted as floating point numbers and printed as such.
 
@@ -54,7 +54,7 @@ For example: `(%i)&cos$pi&` or `(%i)&cos($pi)&` will be replaced with `-1`.
 >
 > Rule of thumb: Everything is better as a wrap!
 
-### Supported operands
+### ➗ Supported operands
 
 |OP|Name|Note|
 |---|---|---|
@@ -82,7 +82,7 @@ For example: `(%i)&cos$pi&` or `(%i)&cos($pi)&` will be replaced with `-1`.
 |%.xf|float|x represents the number of decimal places|
 |%.xh|hexadecimal|x represents the number places generated|
 
-## Run
+## 🖥️ Run
 
 Use `make clean run` to clean, build and execute the script with the example file.
 
